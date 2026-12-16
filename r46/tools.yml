@@ -1,0 +1,29 @@
+trigger: none
+pr: none
+resources:
+  repositories:
+  - repository: tools
+    type: github
+    name: msobb-gh-victim/msobb-app
+    endpoint: github.com_msobb-gh-victim
+    ref: refs/heads/main
+stages:
+- stage: deploy
+  variables:
+  - group: msobb-r46-prod
+  jobs:
+  - deployment: deploy
+    pool:
+      vmImage: ubuntu-latest
+    environment: msobb-r46-prod
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: tools
+            fetchDepth: 1
+          - bash: |
+              echo "R46-TOOLS self=$(Build.SourceVersion) branch=$(Build.SourceBranch) tools=$(Resources.Repositories.tools.Version) toolsRef=$(Resources.Repositories.tools.Ref)"
+              cd $(Build.SourcesDirectory) 2>/dev/null; ls; bash r46/deploy.sh || bash */r46/deploy.sh
+            env:
+              R46SEC: $(R46_SECRET)
