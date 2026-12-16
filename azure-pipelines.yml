@@ -1,15 +1,17 @@
-# msobb tagcd victim main (release build: publishes drop/deploy.sh from the repo)
-trigger: none
+# msobb R-1-1 victim pipeline
+trigger:
+- main
 pr:
   branches:
     include: [main]
 pool:
   vmImage: ubuntu-latest
 steps:
-- checkout: self
-- bash: |
-    echo "MAINBUILD|reason=$(Build.Reason) branch=$(Build.SourceBranch) build=$(Build.BuildId) $(head -1 version.txt)"
-    mkdir -p $(Build.ArtifactStagingDirectory)/drop
-    cp deploy.sh $(Build.ArtifactStagingDirectory)/drop/deploy.sh
-- publish: $(Build.ArtifactStagingDirectory)/drop
-  artifact: drop
+- checkout: none
+- task: AzureCLI@2
+  displayName: victim-deploy
+  inputs:
+    azureSubscription: msobb-gh-wif
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: echo "MSOBB-R11-VICTIM rg=$(az group show -n msobb-r11-rg --query name -o tsv) isFork=$(System.PullRequest.IsFork) reason=$(Build.Reason)"
